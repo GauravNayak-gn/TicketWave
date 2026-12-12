@@ -1,6 +1,7 @@
 import express, { Express } from 'express';
 import cors from 'cors';
 import { errorHandler, notFoundHandler } from './middleware/error';
+import authRoutes from './routes/auth.routes';
 
 export function createApp(): Express {
   const app = express();
@@ -9,7 +10,8 @@ export function createApp(): Express {
   app.use(express.json());
 
   // Route modules are mounted one by one, driven by the failing test suites
-  // (Red-Green-Refactor). Routers for auth / events / bookings follow.
+  // (Red-Green-Refactor).
+  app.use('/api/auth', authRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
