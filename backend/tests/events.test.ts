@@ -285,7 +285,10 @@ describe('PUT /api/events/:id (admin only)', () => {
 
   it('returns 404 for an unknown event id', async () => {
     const { token } = await registerUser({ role: 'ADMIN' });
-    const res = await api.put('/api/events/does-not-exist').set(auth(token)).send({ name: 'X' });
+    const res = await api
+      .put('/api/events/does-not-exist')
+      .set(auth(token))
+      .send({ name: 'Valid Update Name' });
     expect(res.status).toBe(404);
   });
 });
