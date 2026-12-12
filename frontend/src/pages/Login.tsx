@@ -23,8 +23,9 @@ export default function Login() {
     setSubmitting(true);
     setError('');
     try {
-      await login(email, password);
-      navigate(from, { replace: true });
+      const u = await login(email, password);
+      // Staff accounts land in the box office console, customers where they came from.
+      navigate(u.role === 'ADMIN' ? '/admin' : from, { replace: true });
     } catch (err) {
       setError(apiError(err));
     } finally {

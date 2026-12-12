@@ -5,6 +5,7 @@ import { emptyFilters, eventsApi } from '../api/endpoints';
 import type { SearchFilters } from '../api/endpoints';
 import { apiError } from '../api/client';
 import { useDebounce } from '../hooks/useDebounce';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatINR } from '../lib/format';
 import { EventCard } from '../components/EventCard';
@@ -42,6 +43,7 @@ function EventSkeleton() {
 }
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const { toast } = useToast();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -123,6 +125,14 @@ export default function Dashboard() {
             Concerts, conferences, sports and theatre — search the bill, pick your seats and
             book in seconds.
           </p>
+          {user?.role === 'ADMIN' && (
+            <p
+              className="eyebrow reveal mt-4 text-ink-faint"
+              style={{ '--i': 3 } as CSSProperties}
+            >
+              Staff view — manage the bill from the console; booking is reserved for customers.
+            </p>
+          )}
         </div>
 
         {/* Ghost ticket watermark */}

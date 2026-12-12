@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Event } from '../types';
 import { formatDateTime, formatINR, isPast } from '../lib/format';
+import { useAuth } from '../context/AuthContext';
 import { CategoryChip } from './CategoryChip';
 import { SeatsBadge } from './SeatsBadge';
 import { Barcode } from './Barcode';
@@ -15,9 +16,13 @@ interface EventCardProps {
 
 /** A printed ticket stub: border, perforation with punched notches, barcode. */
 export function EventCard({ event, onBook, index = 0 }: EventCardProps) {
+  const { user } = useAuth();
   const soldOut = event.seatsAvailable === 0;
   const started = isPast(event.dateTime);
   const bookable = !soldOut && !started;
+  // Staff manage events from the console — booking is a customer action,
+  // and admins have no "My Bookings" view to land in afterwards.
+  const isStaff = user?.role === 'ADMIN';
 
   return (
     <article
@@ -65,14 +70,23 @@ export function EventCard({ event, onBook, index = 0 }: EventCardProps) {
               <SeatsBadge seats={event.seatsAvailable} />
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onBook(event)}
-            disabled={!bookable}
-            className="btn btn-accent"
-          >
-            {soldOut ? 'Sold out' : started ? 'Started' : 'Book'}
-          </button>
+          {isStaff ? (
+            <span
+              className="stamp shrink-0 text-ink-faint"
+              title="Staff account — events are managed from the console"
+            >
+              Staff
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onBook(event)}
+              disabled={!bookable}
+              className="btn btn-accent"
+            >
+              {soldOut ? 'Sold out' : started ? 'Started' : 'Book'}
+            </button>
+          )}
         </div>
 
         <Barcode seed={event.eventCode} className="mt-3.5 h-4 text-ink/45" />

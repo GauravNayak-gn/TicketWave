@@ -12,6 +12,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const isAdmin = user?.role === 'ADMIN';
 
   const handleLogout = () => {
     logout();
@@ -21,7 +22,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b-[1.5px] border-ink/15 bg-paper/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-8">
-        <Link to="/" className="group flex items-center gap-3">
+        <Link to={isAdmin ? '/admin' : '/'} className="group flex items-center gap-3">
           <span className="grid h-9 w-9 -rotate-3 place-items-center rounded-lg border-[1.5px] border-ink bg-accent text-paper-raised shadow-hard-sm transition-transform duration-200 group-hover:rotate-0">
             <TicketIcon className="h-5 w-5" />
           </span>
@@ -31,22 +32,31 @@ export function Navbar() {
         </Link>
 
         {/* Nav links drop to their own row on small screens (order-3 + w-full),
-            and join the single row from sm up. */}
+            and join the single row from sm up. Staff accounts get a console-focused
+            nav; customers get the storefront tabs. */}
         {user && (
           <nav
             className="order-3 -mx-1 flex w-full items-center gap-1 sm:order-none sm:-mx-0 sm:w-auto"
             aria-label="Main navigation"
           >
-            <NavLink to="/" end className={navLinkClass}>
-              Events
-            </NavLink>
-            <NavLink to="/my-bookings" className={navLinkClass}>
-              My Bookings
-            </NavLink>
-            {user.role === 'ADMIN' && (
-              <NavLink to="/admin" className={navLinkClass}>
-                Admin
-              </NavLink>
+            {isAdmin ? (
+              <>
+                <NavLink to="/admin" className={navLinkClass}>
+                  Console
+                </NavLink>
+                <NavLink to="/" end className={navLinkClass}>
+                  Storefront
+                </NavLink>
+              </>
+            ) : (
+              <>
+                <NavLink to="/" end className={navLinkClass}>
+                  Events
+                </NavLink>
+                <NavLink to="/my-bookings" className={navLinkClass}>
+                  My Bookings
+                </NavLink>
+              </>
             )}
           </nav>
         )}

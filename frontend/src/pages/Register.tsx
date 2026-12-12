@@ -21,8 +21,8 @@ export default function Register() {
     setSubmitting(true);
     setError('');
     try {
-      await register(name, email, password);
-      navigate('/', { replace: true });
+      const u = await register(name, email, password);
+      navigate(u.role === 'ADMIN' ? '/admin' : '/', { replace: true });
     } catch (err) {
       setError(apiError(err));
     } finally {

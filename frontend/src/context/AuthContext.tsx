@@ -8,8 +8,9 @@ interface AuthContextValue {
   user: User | null;
   /** True while the stored token is being verified on first load. */
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  /** Resolves with the signed-in user so callers can route by role. */
+  login: (email: string, password: string) => Promise<User>;
+  register: (name: string, email: string, password: string) => Promise<User>;
   logout: () => void;
 }
 
@@ -38,12 +39,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { user: u, token } = await authApi.login({ email, password });
     tokenStorage.set(token);
     setUser(u);
+    return u;
   };
 
   const register = async (name: string, email: string, password: string) => {
     const { user: u, token } = await authApi.register({ name, email, password });
     tokenStorage.set(token);
     setUser(u);
+    return u;
   };
 
   const logout = () => {
