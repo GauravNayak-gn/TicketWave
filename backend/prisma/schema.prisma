@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// NOTE: SQLite does not support Prisma enums, so role/category/status are
+// strings constrained in the application layer (see src/validators and services).
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String // bcrypt hash — never store or return the plain password
+  role      String    @default("USER") // "USER" | "ADMIN"
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Event {
+  id             String    @id @default(cuid())
+  eventCode      String    @unique
+  name           String
+  venue          String
+  category       String // e.g. "concert" | "conference" | "sports" | "theatre"
+  dateTime       DateTime
+  ticketPrice    Float // price per ticket in INR at booking time
+  seatsAvailable Int
+  bookings       Booking[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Booking {
+  id          String    @id @default(cuid())
+  userId      String
+  eventId     String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tickets     Int
+  totalPrice  Float // ticketPrice at the time of booking * tickets
+  status      String    @default("CONFIRMED") // "CONFIRMED" | "CANCELLED"
+  bookedAt    DateTime  @default(now())
+  cancelledAt DateTime?
+
+  @@index([userId])
+  @@index([eventId])
+}
