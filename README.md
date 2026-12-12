@@ -47,6 +47,29 @@ commit history.
 
 ---
 
+## Design system — "The Box Office"
+
+The UI is built around one idea: **a printed ticket**. Cream paper stock, warm
+ink, vermilion stamp-red, perforation cuts, dashed tear lines and barcodes.
+
+- **Type trio** — Fraunces (display serif) for headlines and prices, Space
+  Grotesk for UI text, IBM Plex Mono for ticket fine print (codes, dates,
+  stats). All three are **self-hosted** in `frontend/public/fonts` — no font
+  CDN at runtime, with `font-display: swap` and latin subsetting.
+- **Tokens** — colours, shadows and easing live in Tailwind v4's `@theme` in
+  `src/index.css` (`paper`, `ink`, `accent`, category/status inks, hard
+  poster-style `shadow-hard`), so there are no ad-hoc hex values in components.
+- **Ticket hardware** — reusable `.perf-h` / `.perf-v` tear lines, punched
+  `.notch` circles, and a deterministic `Barcode` component seeded by the
+  event/booking id.
+- **Motion** — staggered `reveal` entrances, spring-eased button press
+  (hard shadows that physically push in), animated dialogs/toasts, and a
+  full `prefers-reduced-motion` fallback.
+- **Component classes are layered** (`@layer components`) so Tailwind
+  utilities can always override them at the call site.
+
+---
+
 ## Features
 
 ### For users
@@ -84,7 +107,7 @@ commit history.
 | Auth | jsonwebtoken + bcryptjs | Token-based auth per the brief |
 | Validation | Zod | One schema per endpoint, friendly error messages, central 400 mapping |
 | Testing | Jest + ts-jest + Supertest | Tests drive the real HTTP layer against a dedicated test DB — no mocks of routes/DB |
-| Frontend | React 18, Vite 6, TypeScript, Tailwind CSS 4 | SPA per the brief; fast DX; utility-first styling |
+| Frontend | React 18, Vite 6, TypeScript, Tailwind CSS 4 | SPA per the brief; fast DX; token-driven "Box Office" design system (see above) |
 | Routing/state | react-router-dom 6, axios, React Context | Protected routes, token interceptor, session context |
 
 ### Architecture
