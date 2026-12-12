@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Environment (keep .env.example and .env.test under version control)
+.env
+.env.local
+.env.production
+
+# Databases (SQLite files live under backend/prisma)
+*.db
+*.db-journal
+*.sqlite
+
+# Logs & OS noise
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
