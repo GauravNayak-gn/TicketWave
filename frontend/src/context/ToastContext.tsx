@@ -15,12 +15,25 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
-const styles: Record<ToastType, string> = {
-  success: 'bg-emerald-600 text-white',
-  error: 'bg-red-600 text-white',
-  info: 'bg-slate-800 text-white',
+const TAGS: Record<ToastType, string> = {
+  success: 'OK',
+  error: 'ERR',
+  info: 'NOTE',
 };
 
+const RAILS: Record<ToastType, string> = {
+  success: 'bg-ok',
+  error: 'bg-danger',
+  info: 'bg-accent',
+};
+
+const BARS: Record<ToastType, string> = {
+  success: 'bg-ok',
+  error: 'bg-danger',
+  info: 'bg-accent',
+};
+
+/** Ink card, coloured rail, mono tag, 4.2s life bar. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextId = useRef(1);
@@ -36,14 +49,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="pointer-events-none fixed top-4 right-4 z-[100] flex w-[22rem] flex-col gap-2">
+      <div className="pointer-events-none fixed top-4 right-4 z-[100] flex w-[21rem] max-w-[calc(100vw-2rem)] flex-col gap-2.5">
         {toasts.map((t) => (
           <div
             key={t.id}
             role="status"
-            className={`pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${styles[t.type]}`}
+            className="toast-in pointer-events-auto relative overflow-hidden rounded-lg border border-ink bg-ink text-paper-raised shadow-hard-sm"
           >
-            {t.message}
+            <span className={`absolute top-0 left-0 h-full w-1 ${RAILS[t.type]}`} aria-hidden="true" />
+            <div className="flex items-baseline gap-2.5 py-2.5 pr-4 pl-4">
+              <span className="eyebrow shrink-0 text-paper-raised/70">{TAGS[t.type]}</span>
+              <span className="text-sm leading-snug font-medium">{t.message}</span>
+            </div>
+            <span className={`toast-life absolute bottom-0 left-0 h-0.5 w-full ${BARS[t.type]}`} aria-hidden="true" />
           </div>
         ))}
       </div>

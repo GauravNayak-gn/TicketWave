@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiError } from '../api/client';
 import { Field } from '../components/Field';
-import { TicketIcon } from '../components/icons';
+import { AuthShell } from '../components/AuthShell';
 
 export default function Login() {
   const { login } = useAuth();
@@ -33,73 +33,75 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-100 px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="rounded-2xl bg-white p-8 shadow-lg ring-1 ring-slate-200">
-          <div className="mb-8 text-center">
-            <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-indigo-600 text-white">
-              <TicketIcon className="h-6 w-6" />
-            </span>
-            <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-            <p className="mt-1 text-sm text-slate-500">Log in to book your next event</p>
-          </div>
-
-          <form onSubmit={submit} className="space-y-4">
-            <Field
-              label="Email"
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <Field
-              label="Password"
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-
-            {error && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
-            >
-              {submitting ? 'Logging in…' : 'Log in'}
-            </button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-slate-500">
-            New here?{' '}
-            <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
-              Create an account
-            </Link>
+    <AuthShell
+      eyebrow="Welcome back"
+      title={
+        <>
+          Log in to <em className="text-accent">the box office</em>.
+        </>
+      }
+      subtitle="Pick up where you left off — your events are waiting."
+      headline={
+        <>
+          Sell-out nights begin <em className="text-accent">at the counter</em>.
+        </>
+      }
+      blurb="TicketWave is the box office for concerts, conferences, sports and theatre — search the bill, pick your seats and book in seconds."
+      footer={
+        <>
+          New here?{' '}
+          <Link to="/register" className="font-semibold text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent">
+            Create an account
+          </Link>
+        </>
+      }
+      aside={
+        <div className="rounded-xl border-[1.5px] border-dashed border-ink/30 bg-paper-raised px-4 py-3">
+          <p className="eyebrow text-ink-soft">Demo accounts — after running the seed</p>
+          <p className="mt-2 font-mono text-xs text-ink-soft">
+            <span className="font-semibold text-ink">Admin</span> · admin@ticketwave.dev / Admin@123
+          </p>
+          <p className="mt-1 font-mono text-xs text-ink-soft">
+            <span className="font-semibold text-ink">User</span> · demo@ticketwave.dev / Password123!
           </p>
         </div>
+      }
+    >
+      <form onSubmit={submit} className="space-y-5">
+        <Field
+          label="Email"
+          id="email"
+          type="email"
+          autoComplete="email"
+          required
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          label="Password"
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-        <div className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-500 ring-1 ring-slate-200">
-          <p className="font-semibold text-slate-600">Demo accounts (after running the seed)</p>
-          <p className="mt-1">
-            Admin: <span className="font-mono">admin@ticketwave.dev</span> / <span className="font-mono">Admin@123</span>
+        {error && (
+          <p
+            className="rounded-lg border-[1.5px] border-danger/40 bg-accent-tint px-3 py-2 text-sm font-medium text-danger"
+            role="alert"
+          >
+            {error}
           </p>
-          <p>
-            User: <span className="font-mono">demo@ticketwave.dev</span> /{' '}
-            <span className="font-mono">Password123!</span>
-          </p>
-        </div>
-      </div>
-    </div>
+        )}
+
+        <button type="submit" disabled={submitting} className="btn btn-accent w-full">
+          {submitting ? 'Logging in…' : 'Log in'}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

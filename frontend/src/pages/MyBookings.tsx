@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Booking } from '../types';
 import { bookingsApi } from '../api/endpoints';
 import { apiError } from '../api/client';
@@ -8,16 +9,21 @@ import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
 import { PageLoader } from '../components/Spinner';
 import { CategoryChip } from '../components/CategoryChip';
+import { Barcode } from '../components/Barcode';
 
-function StatusChip({ status }: { status: Booking['status'] }) {
-  const style =
-    status === 'CONFIRMED'
-      ? 'bg-emerald-100 text-emerald-700'
-      : 'bg-slate-200 text-slate-500 line-through';
+function StatusStamp({ status }: { status: Booking['status'] }) {
+  if (status === 'CONFIRMED') {
+    return <span className="stamp text-ok">Confirmed</span>;
+  }
+  return <span className="stamp -rotate-3 text-ink-faint line-through">Cancelled</span>;
+}
+
+function StatBlock({ label, value }: { label: string; value: string }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${style}`}>
-      {status === 'CONFIRMED' ? 'Confirmed' : 'Cancelled'}
-    </span>
+    <div className="flex-1 px-5 py-3">
+      <p className="eyebrow text-ink-faint">{label}</p>
+      <p className="display mt-1 text-xl font-semibold tracking-tight text-ink">{value}</p>
+    </div>
   );
 }
 
@@ -63,67 +69,115 @@ export default function MyBookings() {
     }
   };
 
+  const confirmed = bookings.filter((b) => b.status === 'CONFIRMED');
+  const upcoming = confirmed.filter((b) => !isPast(b.event.dateTime));
+  const spend = confirmed.reduce((sum, b) => sum + b.totalPrice, 0);
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold text-slate-900">My Bookings</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        Every booking you made, newest first. Cancel any booking up until the event starts.
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <p className="eyebrow reveal text-accent">Your wallet</p>
+      <h1 className="display reveal mt-3 text-4xl font-semibold tracking-tight text-ink" style={{ '--i': 1 } as CSSProperties}>
+        My bookings
+      </h1>
+      <p className="reveal mt-3 max-w-xl text-sm leading-relaxed text-ink-soft" style={{ '--i': 2 } as CSSProperties}>
+        Every booking you made, newest first. Cancel any booking up until the event starts —
+        seats go straight back on sale.
       </p>
+
+      {/* Ledger strip */}
+      {!loading && bookings.length > 0 && (
+        <div
+          className="reveal mt-8 flex divide-x-2 divide-dashed divide-ink/20 rounded-xl border-2 border-ink bg-paper-raised shadow-hard"
+          style={{ '--i': 3 } as CSSProperties}
+        >
+          <StatBlock label="Bookings" value={String(bookings.length)} />
+          <StatBlock label="Upcoming" value={String(upcoming.length)} />
+          <StatBlock label="Confirmed spend" value={formatINR(spend)} />
+        </div>
+      )}
 
       <div className="mt-8">
         {error ? (
-          <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+          <div
+            className="rounded-xl border-[1.5px] border-danger/40 bg-accent-tint px-4 py-3 text-sm font-medium text-danger"
+            role="alert"
+          >
             {error}
           </div>
         ) : loading ? (
-          <PageLoader />
+          <PageLoader label="Loading your bookings…" />
         ) : bookings.length === 0 ? (
           <EmptyState
             title="No bookings yet"
-            description="Browse upcoming events and grab your first tickets."
+            description="Browse upcoming events and grab your first tickets — they'll appear here as printed stubs."
           />
         ) : (
-          <ul className="space-y-4">
-            {bookings.map((booking) => (
-              <li
-                key={booking.id}
-                className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="min-w-0">
+          <ul className="space-y-5">
+            {bookings.map((booking, i) => {
+              const cancelled = booking.status !== 'CONFIRMED';
+              return (
+                <li
+                  key={booking.id}
+                  className="reveal flex flex-col sm:flex-row"
+                  style={{ '--i': i } as CSSProperties}
+                >
+                  {/* Main section */}
+                  <div
+                    className={`flex-1 rounded-t-xl border-2 border-b-0 border-ink bg-paper-raised p-5 shadow-hard sm:rounded-r-none sm:rounded-bl-xl sm:border-b-2 sm:rounded-tr-none ${
+                      cancelled ? 'opacity-75' : ''
+                    }`}
+                  >
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold text-slate-900">{booking.event.name}</h3>
-                      <StatusChip status={booking.status} />
+                      <h3 className="display text-lg leading-snug font-semibold text-ink">
+                        {booking.event.name}
+                      </h3>
+                      <StatusStamp status={booking.status} />
                       <CategoryChip category={booking.event.category} />
                     </div>
-                    <p className="mt-1.5 text-sm text-slate-500">
+                    <p className="mt-2 font-mono text-xs text-ink-soft">
                       {formatDateTime(booking.event.dateTime)} · {booking.event.venue}
                     </p>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Booked on {formatDateTime(booking.bookedAt)} · Code{' '}
-                      <span className="font-mono">{booking.event.eventCode}</span>
+                    <p className="mt-1 font-mono text-[11px] text-ink-faint">
+                      Booked {formatDateTime(booking.bookedAt)} · Code {booking.event.eventCode}
                     </p>
                   </div>
 
-                  <div className="text-right">
-                    <p className="text-sm text-slate-500">
-                      <span className="font-semibold text-slate-900">{booking.tickets}</span>{' '}
-                      {booking.tickets === 1 ? 'ticket' : 'tickets'} ·{' '}
-                      <span className="font-semibold text-slate-900">{formatINR(booking.totalPrice)}</span>
-                    </p>
-                    {cancellable(booking) && (
-                      <button
-                        type="button"
-                        onClick={() => setCancelTarget(booking)}
-                        className="mt-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100"
-                      >
-                        Cancel booking
-                      </button>
-                    )}
+                  {/* Stub */}
+                  <div className="relative flex items-center gap-4 rounded-b-xl border-2 border-t-0 border-ink bg-paper p-5 shadow-hard sm:w-60 sm:flex-col sm:items-stretch sm:justify-between sm:gap-3 sm:rounded-r-xl sm:rounded-l-none sm:border-l-0 sm:border-t-2">
+                    {/* Tear line with punched notches */}
+                    <span className="perf-v absolute inset-y-0 left-0 hidden sm:block" aria-hidden="true" />
+                    <span className="notch notch-t -left-2.5 hidden sm:block" aria-hidden="true" />
+                    <span className="notch notch-b -left-2.5 hidden sm:block" aria-hidden="true" />
+
+                    <div className="min-w-24 sm:min-w-0">
+                      <p className="eyebrow text-ink-faint">
+                        {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
+                      </p>
+                      <p className="display mt-0.5 text-xl font-semibold tracking-tight text-ink">
+                        {formatINR(booking.totalPrice)}
+                      </p>
+                    </div>
+
+                    <div className="sm:w-full">
+                      {cancellable(booking) ? (
+                        <button
+                          type="button"
+                          onClick={() => setCancelTarget(booking)}
+                          className="btn btn-danger btn-sm w-full sm:w-auto"
+                        >
+                          Cancel booking
+                        </button>
+                      ) : (
+                        <Barcode
+                          seed={booking.id}
+                          className="h-4 max-w-full text-ink/40 sm:h-5"
+                        />
+                      )}
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -131,24 +185,23 @@ export default function MyBookings() {
       <Modal open={!!cancelTarget} onClose={() => setCancelTarget(null)} title="Cancel booking?">
         {cancelTarget && (
           <>
-            <p className="text-sm text-slate-600">
-              Cancel <span className="font-semibold">{cancelTarget.tickets}</span> ticket(s) for{' '}
-              <span className="font-semibold">{cancelTarget.event.name}</span>? The seats will be returned to
-              the event immediately.
+            <p className="text-sm leading-relaxed text-ink-soft">
+              Cancel{' '}
+              <span className="font-semibold text-ink">
+                {cancelTarget.tickets} {cancelTarget.tickets === 1 ? 'ticket' : 'tickets'}
+              </span>{' '}
+              for <span className="font-semibold text-ink">{cancelTarget.event.name}</span>? The
+              seats will be returned to the event immediately.
             </p>
             <div className="mt-6 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setCancelTarget(null)}
-                className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-              >
+              <button type="button" onClick={() => setCancelTarget(null)} className="btn btn-ghost flex-1">
                 Keep booking
               </button>
               <button
                 type="button"
                 onClick={confirmCancel}
                 disabled={cancelling}
-                className="flex-1 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500 disabled:opacity-60"
+                className="btn btn-accent flex-1"
               >
                 {cancelling ? 'Cancelling…' : 'Yes, cancel it'}
               </button>

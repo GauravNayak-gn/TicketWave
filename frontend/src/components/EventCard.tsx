@@ -1,44 +1,66 @@
+import type { CSSProperties } from 'react';
 import type { Event } from '../types';
 import { formatDateTime, formatINR, isPast } from '../lib/format';
-import { CategoryChip, stripStyle } from './CategoryChip';
+import { CategoryChip } from './CategoryChip';
 import { SeatsBadge } from './SeatsBadge';
+import { Barcode } from './Barcode';
 import { CalendarIcon, PinIcon } from './icons';
 
 interface EventCardProps {
   event: Event;
   onBook: (event: Event) => void;
+  /** Position in the grid — drives the staggered entrance. */
+  index?: number;
 }
 
-export function EventCard({ event, onBook }: EventCardProps) {
+/** A printed ticket stub: border, perforation with punched notches, barcode. */
+export function EventCard({ event, onBook, index = 0 }: EventCardProps) {
   const soldOut = event.seatsAvailable === 0;
   const started = isPast(event.dateTime);
+  const bookable = !soldOut && !started;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-lg">
-      <div className={`h-1.5 ${stripStyle(event.category)}`} aria-hidden="true" />
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex items-center justify-between">
+    <article
+      className="reveal group flex flex-col rounded-xl border-2 border-ink bg-paper-raised shadow-hard transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-hard-lg"
+      style={{ '--i': index } as CSSProperties}
+    >
+      <div className="flex-1 p-5">
+        <div className="flex items-center justify-between gap-2">
           <CategoryChip category={event.category} />
-          <span className="font-mono text-xs text-slate-400">{event.eventCode}</span>
+          <span className="font-mono text-[10px] tracking-wider text-ink-faint">
+            {event.eventCode}
+          </span>
         </div>
 
-        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-slate-900">{event.name}</h3>
+        <h3 className="display mt-3 line-clamp-2 text-lg leading-snug font-semibold text-ink">
+          {event.name}
+        </h3>
 
-        <div className="space-y-1.5 text-sm text-slate-500">
-          <p className="flex items-center gap-1.5">
-            <CalendarIcon className="h-4 w-4 shrink-0 text-slate-400" />
+        <div className="mt-3 space-y-1.5 text-[13px] text-ink-soft">
+          <p className="flex items-center gap-2">
+            <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-ink-faint" />
             {formatDateTime(event.dateTime)}
           </p>
-          <p className="flex items-center gap-1.5">
-            <PinIcon className="h-4 w-4 shrink-0 text-slate-400" />
+          <p className="flex items-center gap-2">
+            <PinIcon className="h-3.5 w-3.5 shrink-0 text-ink-faint" />
             <span className="line-clamp-1">{event.venue}</span>
           </p>
         </div>
+      </div>
 
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-slate-100 pt-4">
+      {/* Perforation — the tear line across the stub. */}
+      <div className="perf-h relative" aria-hidden="true">
+        <span className="notch notch-l -top-2.5" />
+        <span className="notch notch-r -top-2.5" />
+      </div>
+
+      <div className="p-4 pt-3.5">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-lg font-bold text-slate-900">{formatINR(event.ticketPrice)}</p>
-            <p className="text-xs text-slate-500">per ticket</p>
+            <p className="display text-2xl font-semibold tracking-tight text-ink">
+              {formatINR(event.ticketPrice)}
+            </p>
+            <p className="eyebrow mt-0.5 text-ink-faint">per ticket</p>
             <div className="mt-2">
               <SeatsBadge seats={event.seatsAvailable} />
             </div>
@@ -46,12 +68,14 @@ export function EventCard({ event, onBook }: EventCardProps) {
           <button
             type="button"
             onClick={() => onBook(event)}
-            disabled={soldOut || started}
-            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+            disabled={!bookable}
+            className="btn btn-accent"
           >
             {soldOut ? 'Sold out' : started ? 'Started' : 'Book'}
           </button>
         </div>
+
+        <Barcode seed={event.eventCode} className="mt-3.5 h-4 text-ink/45" />
       </div>
     </article>
   );

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Event, EventInput } from '../types';
 import { eventsApi } from '../api/endpoints';
 import { apiError } from '../api/client';
 import { formatDateTime, formatINR, localInputToIso, toLocalInputValue } from '../lib/format';
 import { useToast } from '../context/ToastContext';
 import { Modal } from '../components/Modal';
-import { Field, inputClasses } from '../components/Field';
+import { Field } from '../components/Field';
 import { EmptyState } from '../components/EmptyState';
 import { PageLoader } from '../components/Spinner';
 import { CategoryChip } from '../components/CategoryChip';
@@ -149,62 +150,83 @@ export default function AdminEvents() {
     }
   };
 
+  const seatsOpen = events.reduce((sum, e) => sum + e.seatsAvailable, 0);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="reveal flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Event administration</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Create, update and remove events, and top up seat capacity.
+          <p className="eyebrow text-accent">Administration</p>
+          <h1 className="display mt-3 text-4xl font-semibold tracking-tight text-ink">
+            Box office console
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft">
+            Create, update and remove events, and top up seat capacity. Changes are live on the
+            public bill immediately.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
-        >
-          + Add event
+        <button type="button" onClick={openCreate} className="btn btn-accent">
+          Add event
         </button>
       </div>
 
-      <div className="mt-8 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+      {/* Ledger strip */}
+      {!loading && events.length > 0 && (
+        <p className="eyebrow reveal mt-8 text-ink-soft" style={{ '--i': 1 } as CSSProperties}>
+          {events.length} events on the bill · {seatsOpen} seats open
+        </p>
+      )}
+
+      <div
+        className="reveal mt-3 overflow-hidden rounded-xl border-2 border-ink bg-paper-raised shadow-hard"
+        style={{ '--i': 2 } as CSSProperties}
+      >
         {error ? (
-          <div className="px-5 py-4 text-sm text-red-700" role="alert">
+          <div className="px-5 py-4 text-sm font-medium text-danger" role="alert">
             {error}
           </div>
         ) : loading ? (
-          <PageLoader />
+          <PageLoader label="Opening the ledger…" />
         ) : events.length === 0 ? (
           <div className="p-6">
             <EmptyState title="No events yet" description="Create your first event to get started." />
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-5 py-3">Event</th>
-                  <th className="px-5 py-3">Category</th>
-                  <th className="px-5 py-3">Date &amp; time</th>
-                  <th className="px-5 py-3">Price</th>
-                  <th className="px-5 py-3">Seats</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+            <table className="min-w-full text-sm">
+              <thead>
+                <tr className="border-b-2 border-ink/15 text-left">
+                  {['Event', 'Category', 'Date & time', 'Price', 'Seats', ''].map((h, i) => (
+                    <th
+                      key={i}
+                      className={`eyebrow px-5 py-3.5 text-ink-faint ${i === 5 ? 'text-right' : ''}`}
+                    >
+                      {h || 'Actions'}
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {events.map((event) => (
-                  <tr key={event.id} className="hover:bg-slate-50/60">
+                  <tr
+                    key={event.id}
+                    className="border-b border-ink/10 transition-colors last:border-b-0 hover:bg-paper"
+                  >
                     <td className="px-5 py-4">
-                      <p className="font-medium text-slate-900">{event.name}</p>
-                      <p className="mt-0.5 text-xs text-slate-400">
-                        <span className="font-mono">{event.eventCode}</span> · {event.venue}
+                      <p className="font-semibold text-ink">{event.name}</p>
+                      <p className="mt-0.5 font-mono text-[11px] text-ink-faint">
+                        {event.eventCode} · {event.venue}
                       </p>
                     </td>
                     <td className="px-5 py-4">
                       <CategoryChip category={event.category} />
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{formatDateTime(event.dateTime)}</td>
-                    <td className="px-5 py-4 font-medium text-slate-900">{formatINR(event.ticketPrice)}</td>
+                    <td className="px-5 py-4 font-mono text-xs whitespace-nowrap text-ink-soft">
+                      {formatDateTime(event.dateTime)}
+                    </td>
+                    <td className="px-5 py-4 font-mono text-xs font-medium text-ink">
+                      {formatINR(event.ticketPrice)}
+                    </td>
                     <td className="px-5 py-4">
                       <SeatsBadge seats={event.seatsAvailable} />
                     </td>
@@ -213,21 +235,21 @@ export default function AdminEvents() {
                         <button
                           type="button"
                           onClick={() => openEdit(event)}
-                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+                          className="btn btn-ghost btn-sm"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => openAddSeats(event)}
-                          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
+                          className="btn btn-ghost btn-sm text-ok hover:bg-ok hover:text-paper-raised"
                         >
                           + Seats
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(event)}
-                          className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-100"
+                          className="btn btn-danger btn-sm"
                         >
                           Delete
                         </button>
@@ -269,12 +291,12 @@ export default function AdminEvents() {
             onChange={(e) => setField('eventCode', e.target.value)}
           />
           <div>
-            <label htmlFor="event-category" className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="event-category" className="eyebrow mb-1.5 block text-ink-soft">
               Category
             </label>
             <select
               id="event-category"
-              className={inputClasses}
+              className="field-input"
               value={form.category}
               onChange={(e) => setField('category', e.target.value)}
             >
@@ -324,25 +346,19 @@ export default function AdminEvents() {
         </div>
 
         {formError && (
-          <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <p
+            className="mt-4 rounded-lg border-[1.5px] border-danger/40 bg-accent-tint px-3 py-2 text-sm font-medium text-danger"
+            role="alert"
+          >
             {formError}
           </p>
         )}
 
         <div className="mt-6 flex gap-3">
-          <button
-            type="button"
-            onClick={() => setEditing(null)}
-            className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-          >
+          <button type="button" onClick={() => setEditing(null)} className="btn btn-ghost flex-1">
             Cancel
           </button>
-          <button
-            type="button"
-            onClick={saveEvent}
-            disabled={saving}
-            className="flex-1 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
-          >
+          <button type="button" onClick={saveEvent} disabled={saving} className="btn btn-primary flex-1">
             {saving ? 'Saving…' : editing?.mode === 'edit' ? 'Save changes' : 'Create event'}
           </button>
         </div>
@@ -352,9 +368,9 @@ export default function AdminEvents() {
       <Modal open={!!seatsTarget} onClose={() => setSeatsTarget(null)} title="Add seats">
         {seatsTarget && (
           <>
-            <p className="text-sm text-slate-600">
-              Add seats to <span className="font-semibold">{seatsTarget.event.name}</span> (currently{' '}
-              {seatsTarget.event.seatsAvailable} available).
+            <p className="text-sm leading-relaxed text-ink-soft">
+              Add seats to <span className="font-semibold text-ink">{seatsTarget.event.name}</span>{' '}
+              (currently {seatsTarget.event.seatsAvailable} available).
             </p>
             <div className="mt-4">
               <Field
@@ -370,7 +386,7 @@ export default function AdminEvents() {
               <button
                 type="button"
                 onClick={() => setSeatsTarget(null)}
-                className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                className="btn btn-ghost flex-1"
               >
                 Cancel
               </button>
@@ -378,7 +394,7 @@ export default function AdminEvents() {
                 type="button"
                 onClick={confirmAddSeats}
                 disabled={busy}
-                className="flex-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+                className="btn btn-primary flex-1"
               >
                 {busy ? 'Adding…' : 'Add seats'}
               </button>
@@ -391,15 +407,15 @@ export default function AdminEvents() {
       <Modal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Delete event?">
         {deleteTarget && (
           <>
-            <p className="text-sm text-slate-600">
-              Permanently delete <span className="font-semibold">{deleteTarget.name}</span>? All bookings for
-              this event are removed too. This cannot be undone.
+            <p className="text-sm leading-relaxed text-ink-soft">
+              Permanently delete <span className="font-semibold text-ink">{deleteTarget.name}</span>?
+              All bookings for this event are removed too. This cannot be undone.
             </p>
             <div className="mt-6 flex gap-3">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                className="btn btn-ghost flex-1"
               >
                 Keep event
               </button>
@@ -407,7 +423,7 @@ export default function AdminEvents() {
                 type="button"
                 onClick={confirmDelete}
                 disabled={busy}
-                className="flex-1 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500 disabled:opacity-60"
+                className="btn btn-accent flex-1"
               >
                 {busy ? 'Deleting…' : 'Delete'}
               </button>

@@ -1,21 +1,25 @@
+/** Seat availability as fine print with a live status dot. */
 export function SeatsBadge({ seats }: { seats: number }) {
   if (seats === 0) {
     return (
-      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-        Sold out
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] font-medium tracking-wide text-danger">
+        <span className="h-1.5 w-1.5 rounded-full bg-danger" />
+        SOLD OUT
       </span>
     );
   }
   if (seats <= 10) {
     return (
-      <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-        Only {seats} left
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] font-medium tracking-wide text-warn">
+        <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-warn" />
+        ONLY {seats} LEFT
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-      {seats} seats available
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] font-medium tracking-wide text-ok">
+      <span className="h-1.5 w-1.5 rounded-full bg-ok" />
+      {seats} SEATS OPEN
     </span>
   );
 }

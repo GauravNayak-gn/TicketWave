@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { Navbar } from './components/Navbar';
+import { Barcode } from './components/Barcode';
 import { RequireAdmin, RequireAuth } from './components/Protected';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
@@ -47,9 +48,18 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
-          <footer className="bg-slate-900 py-4 text-center text-xs text-slate-400">
-            TicketWave — Event Ticket Booking · Incubyte TDD Kata
+
+          {/* Ticket-back footer: fine print, hairlines and a barcode. */}
+          <footer className="border-t-[1.5px] border-ink/15 bg-paper-raised">
+            <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+              <p className="eyebrow text-ink-soft">
+                TicketWave · Event ticket booking · Incubyte TDD kata
+              </p>
+              <Barcode seed="TICKETWAVE-INCUBYTE" className="h-5 max-w-52 text-ink/40" />
+            </div>
           </footer>
+
+          <div className="grain" aria-hidden="true" />
         </div>
       </ToastProvider>
     </AuthProvider>
