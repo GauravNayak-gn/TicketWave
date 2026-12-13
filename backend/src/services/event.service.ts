@@ -21,8 +21,8 @@ function upcomingWhere(filters: EventFilters = {}): Prisma.EventWhereInput {
 
   const where: Prisma.EventWhereInput = { dateTime };
 
-  if (filters.name) where.name = { contains: filters.name };
-  if (filters.venue) where.venue = { contains: filters.venue };
+  if (filters.name) where.name = { contains: filters.name, mode: 'insensitive' };
+  if (filters.venue) where.venue = { contains: filters.venue, mode: 'insensitive' };
   if (filters.category) where.category = filters.category;
 
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
