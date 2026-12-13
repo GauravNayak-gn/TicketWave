@@ -4,8 +4,8 @@
     "backend": {
       "root": "backend",
       "framework": "express",
-      "entrypoint": "src/app.ts",
-      "buildCommand": "npx prisma generate && npm run build"
+      "entrypoint": "src/index.ts",
+      "buildCommand": "npx prisma generate"
     },
     "frontend": {
       "root": "frontend",
