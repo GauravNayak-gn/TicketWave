@@ -11,6 +11,10 @@ const port = Number(process.env.PORT || 4000);
 
 const app = createApp();
 
-app.listen(port, () => {
-  console.log(`TicketWave API listening on http://localhost:${port}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`TicketWave API listening on http://localhost:${port}`);
+  });
+}
+
+export default app;

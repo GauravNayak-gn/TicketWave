@@ -1,4 +1,10 @@
 import { PrismaClient } from '@prisma/client';
 
-// Single PrismaClient instance shared by the whole app.
-export const prisma = new PrismaClient();
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+
+// Single PrismaClient instance shared across requests/serverless invocations.
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
+}
